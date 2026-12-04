@@ -41,41 +41,50 @@ class Lesson(models.Model):
         return f"{self.course.name} – {self.title}"
 
 
-class Question(models.Model):
-    lesson = models.ForeignKey(Lesson, related_name="questions", on_delete=models.CASCADE)
-    question_text = models.TextField()
-    points = models.PositiveIntegerField(default=1)
-    order = models.PositiveIntegerField(default=1)
+class Enrollment(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    date_enrolled = models.DateField(auto_now_add=True)
 
     class Meta:
-        ordering = ["order", "id"]
+        unique_together = ("user", "course")
 
     def __str__(self):
-        return self.question_text[:80]
+        return f"{self.user} enrolled in {self.course}"
+
+
+class Question(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    content = models.CharField(max_length=500)
+    grade = models.IntegerField(default=1)
+
+    def __str__(self):
+        return "Question: " + self.content
+
+    def is_get_score(self, selected_ids):
+        correct_ids = set(self.choice_set.filter(is_correct=True).values_list("id", flat=True))
+        selected_correct_ids = set(
+            self.choice_set.filter(is_correct=True, id__in=selected_ids).values_list("id", flat=True)
+        )
+        selected_for_question = set(
+            self.choice_set.filter(id__in=selected_ids).values_list("id", flat=True)
+        )
+        return bool(correct_ids) and correct_ids == selected_correct_ids and selected_for_question == correct_ids
 
 
 class Choice(models.Model):
-    question = models.ForeignKey(Question, related_name="choices", on_delete=models.CASCADE)
-    choice_text = models.CharField(max_length=500)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    content = models.CharField(max_length=500)
     is_correct = models.BooleanField(default=False)
 
     def __str__(self):
-        return self.choice_text
+        return self.content
 
 
 class Submission(models.Model):
-    learner = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="exam_submissions", on_delete=models.CASCADE)
-    lesson = models.ForeignKey(Lesson, related_name="submissions", on_delete=models.CASCADE)
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
     choices = models.ManyToManyField(Choice, blank=True)
-    score = models.PositiveIntegerField(default=0)
-    total_points = models.PositiveIntegerField(default=0)
     submitted_at = models.DateTimeField(auto_now_add=True)
 
-    @property
-    def percentage(self):
-        if not self.total_points:
-            return 0
-        return round(self.score * 100 / self.total_points)
-
     def __str__(self):
-        return f"{self.learner} – {self.lesson} ({self.score}/{self.total_points})"
+        return f"Submission {self.id} for {self.enrollment}"
