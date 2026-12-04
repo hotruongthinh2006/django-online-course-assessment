@@ -16,6 +16,13 @@ def course_details(request, course_id):
 
 
 @login_required
+def enroll(request, course_id):
+    course = get_object_or_404(Course, pk=course_id)
+    Enrollment.objects.get_or_create(user=request.user, course=course)
+    return redirect("onlinecourse:course_details", course_id=course.id)
+
+
+@login_required
 def submit(request, course_id):
     course = get_object_or_404(Course, pk=course_id)
     enrollment = get_object_or_404(Enrollment, user=request.user, course=course)
@@ -30,7 +37,7 @@ def submit(request, course_id):
 
     return redirect(
         reverse(
-            "show_exam_result",
+            "onlinecourse:show_exam_result",
             kwargs={"course_id": course.id, "submission_id": submission.id},
         )
     )
