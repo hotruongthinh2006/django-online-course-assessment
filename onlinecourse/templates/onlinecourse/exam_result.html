@@ -1,0 +1,14 @@
+{% extends "onlinecourse/base.html" %}
+{% block content %}
+<div class="card shadow-sm"><div class="card-body">
+{% if submission.percentage >= 70 %}<h1 class="text-success">Congratulations!</h1><p class="lead">You successfully completed the assessment.</p>
+{% else %}<h1 class="text-primary">Exam Results</h1><p class="lead">Keep practicing. You can improve your score next time.</p>{% endif %}
+<h2 class="h4">{{ submission.lesson.title }}</h2>
+<p class="fs-5"><strong>Score:</strong> {{ submission.score }} / {{ submission.total_points }} ({{ submission.percentage }}%)</p>
+<hr><h3 class="h5">Exam results</h3>
+{% for item in results %}<div class="border rounded p-3 mb-3"><p><strong>{{ forloop.counter }}. {{ item.question.question_text }}</strong></p>
+<p class="{% if item.is_correct %}text-success{% else %}text-danger{% endif %}">Your answer: {{ item.chosen|default:"Not answered" }}</p>
+{% if not item.is_correct %}<p class="text-success mb-0">Correct answer: {{ item.correct }}</p>{% else %}<span class="badge bg-success">Correct</span>{% endif %}
+</div>{% endfor %}
+<a class="btn btn-primary" href="{% url 'course_details' submission.lesson.course_id %}">Back to course</a>
+</div></div>{% endblock %}
