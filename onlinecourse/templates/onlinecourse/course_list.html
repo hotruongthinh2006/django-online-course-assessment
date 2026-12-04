@@ -1,0 +1,11 @@
+{% extends "onlinecourse/base.html" %}
+{% block content %}
+<h1 class="mb-4">Online Courses</h1>
+<div class="row g-3">
+{% for course in courses %}
+<div class="col-md-6"><div class="card h-100"><div class="card-body">
+<h5 class="card-title">{{ course.name }}</h5><p>{{ course.description|truncatewords:25 }}</p>
+<a class="btn btn-primary" href="{% url 'course_details' course.id %}">View course</a>
+</div></div></div>
+{% empty %}<p>No courses have been added yet. Add one in the admin site.</p>{% endfor %}
+</div>{% endblock %}
