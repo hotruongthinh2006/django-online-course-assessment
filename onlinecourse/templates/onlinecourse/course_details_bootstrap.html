@@ -1,0 +1,28 @@
+{% extends "onlinecourse/base.html" %}
+{% block content %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+<h1 class="card-title">{{ course.name }}</h1><p class="text-muted">{{ course.description }}</p>
+{% if course.instructor %}<p><strong>Instructor:</strong> {{ course.instructor.full_name }}</p>{% endif %}
+</div></div>
+<h2 class="h3 mb-3">Course lessons</h2>
+<div class="accordion" id="lessonAccordion">
+{% for lesson in course.lessons.all %}
+<div class="accordion-item">
+<h2 class="accordion-header" id="heading{{ lesson.id }}"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lesson{{ lesson.id }}">Lesson {{ forloop.counter }}: {{ lesson.title }}</button></h2>
+<div id="lesson{{ lesson.id }}" class="accordion-collapse collapse" data-bs-parent="#lessonAccordion"><div class="accordion-body">
+<p>{{ lesson.content|linebreaks }}</p>
+{% if lesson.questions.exists %}
+<form method="post" action="{% url 'submit' lesson.id %}">{% csrf_token %}
+{% for question in lesson.questions.all %}
+<fieldset class="mb-3"><legend class="fs-6">{{ forloop.counter }}. {{ question.question_text }} ({{ question.points }} point{{ question.points|pluralize }})</legend>
+{% for choice in question.choices.all %}
+<div class="form-check"><input class="form-check-input" type="radio" name="question_{{ question.id }}" id="choice{{ choice.id }}" value="{{ choice.id }}" required><label class="form-check-label" for="choice{{ choice.id }}">{{ choice.choice_text }}</label></div>
+{% endfor %}</fieldset>{% endfor %}
+{% if user.is_authenticated %}<button class="btn btn-success" type="submit">Submit exam</button>{% else %}<p><a href="/admin/login/">Log in</a> to submit the exam.</p>{% endif %}
+</form>{% else %}<p class="text-muted">No assessment questions have been added to this lesson yet.</p>{% endif %}
+</div></div></div>
+{% empty %}<p>No lessons have been added to this course yet.</p>{% endfor %}
+</div>
+<a class="btn btn-outline-secondary mt-4" href="{% url 'course_list' %}">Back to courses</a>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
