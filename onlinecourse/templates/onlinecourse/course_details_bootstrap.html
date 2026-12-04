@@ -1,51 +1,30 @@
 {% extends "onlinecourse/base.html" %}
 {% block content %}
 <div class="card shadow-sm mb-4"><div class="card-body">
-  <h1 class="card-title">{{ course.name }}</h1>
-  <p class="text-muted">{{ course.description }}</p>
-  {% if course.instructor %}<p><strong>Instructor:</strong> {{ course.instructor.full_name }}</p>{% endif %}
-  {% if user.is_authenticated %}
-    <form method="post" action="{% url 'onlinecourse:enroll' course.id %}">
-      {% csrf_token %}
-      <button class="btn btn-outline-primary" type="submit">Enroll in this course</button>
-    </form>
-  {% else %}<p><a href="/admin/login/">Log in</a> to enroll and take the assessment.</p>{% endif %}
+<h1 class="card-title">{{ course.name }}</h1><p class="text-muted">{{ course.description }}</p>
+{% if course.instructor %}<p><strong>Instructor:</strong> {{ course.instructor.full_name }}</p>{% endif %}
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'onlinecourse:enroll' course.id %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Enroll in this course</button></form>
+{% else %}<p><a href="/admin/login/">Log in</a> to enroll and take the assessment.</p>{% endif %}
 </div></div>
-
 <h2 class="h3 mb-3">Course lessons</h2>
 <div class="accordion mb-4" id="lessonAccordion">
 {% for lesson in course.lessons.all %}
-  <div class="accordion-item">
-    <h2 class="accordion-header" id="heading{{ lesson.id }}">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lesson{{ lesson.id }}">
-        Lesson {{ forloop.counter }}: {{ lesson.title }}
-      </button>
-    </h2>
-    <div id="lesson{{ lesson.id }}" class="accordion-collapse collapse" data-bs-parent="#lessonAccordion">
-      <div class="accordion-body">{{ lesson.content|linebreaks }}</div>
-    </div>
-  </div>
+<div class="accordion-item"><h2 class="accordion-header" id="heading{{ lesson.id }}"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lesson{{ lesson.id }}">Lesson {{ forloop.counter }}: {{ lesson.title }}</button></h2>
+<div id="lesson{{ lesson.id }}" class="accordion-collapse collapse" data-bs-parent="#lessonAccordion"><div class="accordion-body">{{ lesson.content|linebreaks }}</div></div></div>
 {% empty %}<p>No lessons have been added to this course yet.</p>{% endfor %}
 </div>
-
 <h2 class="h3 mb-3">Course assessment</h2>
 {% if user.is_authenticated %}
-<form method="post" action="{% url 'onlinecourse:submit' course.id %}" class="card card-body">
-  {% csrf_token %}
-  {% for question in course.question_set.all %}
-    <fieldset class="mb-4">
-      <legend class="fs-5">{{ forloop.counter }}. {{ question.content }} <small class="text-muted">({{ question.grade }} points)</small></legend>
-      {% for choice in question.choice_set.all %}
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" name="choice{{ question.id }}" id="choice{{ choice.id }}" value="{{ choice.id }}">
-          <label class="form-check-label" for="choice{{ choice.id }}">{{ choice.content }}</label>
-        </div>
-      {% endfor %}
-    </fieldset>
-  {% empty %}<p>No assessment questions have been added yet.</p>{% endfor %}
-  {% if course.question_set.exists %}<button class="btn btn-success" type="submit">Submit exam</button>{% endif %}
+<form method="post" action="{% url 'onlinecourse:submit' course.id %}" class="card card-body">{% csrf_token %}
+{% for question in course.question_set.all %}
+<fieldset class="mb-4"><legend class="fs-5">{{ forloop.counter }}. {{ question.content }} <small class="text-muted">({{ question.grade }} points)</small></legend>
+{% for choice in question.choice_set.all %}<div class="form-check"><input class="form-check-input" type="checkbox" name="choice{{ question.id }}" id="choice{{ choice.id }}" value="{{ choice.id }}"><label class="form-check-label" for="choice{{ choice.id }}">{{ choice.content }}</label></div>{% endfor %}
+</fieldset>
+{% empty %}<p>No assessment questions have been added yet.</p>{% endfor %}
+{% if course.question_set.exists %}<button class="btn btn-success" type="submit">Submit exam</button>{% endif %}
 </form>
 {% else %}<p>Please log in to take the assessment.</p>{% endif %}
-<a class="btn btn-outline-secondary mt-4" href="{% url 'course_list' %}">Back to courses</a>
+<a class="btn btn-outline-secondary mt-4" href="{% url 'onlinecourse:course_list' %}">Back to courses</a>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {% endblock %}
