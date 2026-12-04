@@ -1,25 +1,16 @@
 {% extends "onlinecourse/base.html" %}
 {% block content %}
 <div class="card shadow-sm"><div class="card-body">
-  <h1 class="text-success">Congratulations!</h1>
-  <p class="lead">Your assessment has been submitted successfully.</p>
-  <h2 class="h4">{{ course.name }}</h2>
-  <p class="fs-5"><strong>Score:</strong> {{ grade }}</p>
-  <hr>
-  <h3 class="h5">Exam results</h3>
-  {% for item in question_results %}
-    <div class="border rounded p-3 mb-3">
-      <p><strong>Question {{ forloop.counter }}: {{ item.question.content }}</strong></p>
-      <p class="{% if item.is_correct %}text-success{% else %}text-danger{% endif %}">
-        {% if item.is_correct %}Correct{% else %}Incorrect{% endif %}
-      </p>
-      <p class="mb-1"><strong>Your selected answer(s):</strong></p>
-      <ul>{% for choice in item.selected_choices %}<li>{{ choice.content }}</li>{% empty %}<li>None selected</li>{% endfor %}</ul>
-      <p class="mb-1"><strong>Correct answer(s):</strong></p>
-      <ul>{% for choice in item.correct_choices %}<li>{{ choice.content }}</li>{% endfor %}</ul>
-      <p class="mb-0"><strong>Points:</strong> {% if item.is_correct %}{{ item.question.grade }}{% else %}0{% endif %} / {{ item.question.grade }}</p>
-    </div>
-  {% empty %}<p>No exam questions were found.</p>{% endfor %}
-  <a class="btn btn-primary" href="{% url 'course_details' course.id %}">Back to course</a>
+<h1 class="text-success">Congratulations!</h1><p class="lead">Your assessment has been submitted successfully.</p>
+<h2 class="h4">{{ course.name }}</h2><p class="fs-5"><strong>Score:</strong> {{ grade }}</p>
+<hr><h3 class="h5">Exam results</h3>
+{% for item in question_results %}
+<div class="border rounded p-3 mb-3"><p><strong>Question {{ forloop.counter }}: {{ item.question.content }}</strong></p>
+<p class="{% if item.is_correct %}text-success{% else %}text-danger{% endif %}">{% if item.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
+<p class="mb-1"><strong>Your selected answer(s):</strong></p><ul>{% for choice in item.selected_choices %}<li>{{ choice.content }}</li>{% empty %}<li>None selected</li>{% endfor %}</ul>
+<p class="mb-1"><strong>Correct answer(s):</strong></p><ul>{% for choice in item.correct_choices %}<li>{{ choice.content }}</li>{% endfor %}</ul>
+<p class="mb-0"><strong>Points:</strong> {% if item.is_correct %}{{ item.question.grade }}{% else %}0{% endif %} / {{ item.question.grade }}</p></div>
+{% empty %}<p>No exam questions were found.</p>{% endfor %}
+<a class="btn btn-primary" href="{% url 'onlinecourse:course_details' course.id %}">Back to course</a>
 </div></div>
 {% endblock %}
